@@ -15,16 +15,16 @@ A mock Singpass/Corppass/Myinfo v3/sgID v2/Sign v3 server for dev purposes
 
 ## Quick Start (hosted locally)
 
-### Singpass v3 (FAPI flow)
+### FAPI 2.0 / MyInfo v5 flow
 
 For more information regarding the FAPI flow, refer to: https://docs.developer.singpass.gov.sg/docs/technical-specifications/integration-guide/1.-authorization-request
 
 Configure your endpoint to point to the following endpoints:
-- http://localhost:5156/singpass/v3/fapi/.well-known/openid-configuration
-- http://localhost:5156/singpass/v3/fapi/.well-known/keys
-- http://localhost:5156/singpass/v3/fapi/par
-- http://localhost:5156/singpass/v3/fapi/auth
-- http://localhost:5156/singpass/v3/fapi/token
+- http://localhost:5156/fapi/.well-known/openid-configuration
+- http://localhost:5156/fapi/.well-known/keys
+- http://localhost:5156/fapi/par
+- http://localhost:5156/fapi/auth
+- http://localhost:5156/fapi/token
 
 
 In the `/fapi/utils.js file`, you can configure your client JWKS endpoint in the `fapiClientConfiguration`. By default, it is set to `null` and Mockpass will read the default keys that are stored in the `fapi-rp-private.json` and `fapi-rp-public.json` files. If configured, Mockpass will attempt to fetch the JWKS from the specified endpoint. 
@@ -33,20 +33,20 @@ Your JWKS endpoint will need to be publicly accessible, and it needs to contain 
 Limitations:
 - `client_id` and `redirect_uri` can be set to anything.
 - Mockpass will not check if ephemeral keys, state, and nonce are reused.
-- Only Login is supported for now. Userinfo endpoint is not supported. 
-- Only `openid` `user.identity` `uinfin` is supported for the `scope` parameter.
+- Login and the userinfo endpoint are both supported.
+- `openid`, `user.identity`, and any MyInfo person attribute (`uinfin`, `name`, `dob`, ...) are supported for the `scope` parameter.
 - Only `urn:singpass:authentication:loa:1` is supported for the `acr_values` parameter.
 
 ### Helper functions
 
 There is a helper endpoint that can generate the ephemeral keys and tokens for you. This is useful if you want to experience the FAPI flow without a server setup. 
-- POST: http://localhost:5156/singpass/v3/fapi/tests/generate-tokens
+- POST: http://localhost:5156/fapi/tests/generate-tokens
   #### Request Body
 
 | Body                | Description                                                                                                                                                                                                                                                                                                                                                                                   | Example                                                                                                           |
 |---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | ephemeralPrivateKey | Optional. This is the generated ephemeral private key that will be used for the auth session. If provided, it will be used to sign the DPoP tokens. Otherwise, a new key will be generated for you in the response body. <br/><br/> Note: If you are calling the /token endpoint, you will need to pass in the generated private key so that the same key is used for signing the DPoP token. | ``` -----BEGIN PRIVATE KEY-----\nMIGHAgE...3HMe8M82x\n-----END PRIVATE KEY----- ```                               |
-| endpoint            | Mandatory. This is to populate the htu parameter in the DPoP token. Depending on which endpoint you are calling in the FAPI flow, you should select the correct endpoint.                                                                                                                                                                                                                     | Possible values are: `http://localhost:5156/singpass/v3/fapi/par`, `http://localhost:5156/singpass/v3/fapi/token` |
+| endpoint            | Mandatory. This is to populate the htu parameter in the DPoP token. Depending on which endpoint you are calling in the FAPI flow, you should select the correct endpoint.                                                                                                                                                                                                                     | Possible values are: `http://localhost:5156/fapi/par`, `http://localhost:5156/fapi/token` |
 
 #### Response Body
 | Body                 | Description                                                                                                         | Type       |
